@@ -1,0 +1,534 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말랑시 구출 작전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FDF4E7; --panel:#FFFDF9; --ink:#5b5165; --ink-soft:#8b8296;
+  --pink:#FFB3C1; --mint:#A0E7E5; --yellow:#FBE3A1; --green:#B5EAD7; --peri:#C7CEEA; --peach:#F6C6AE;
+  --good:#5FBF9B; --warn:#E88B7D; --line:#EADFCB;
+  --shadow:0 6px 0 rgba(0,0,0,.06), 0 12px 24px rgba(120,100,80,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Jua','Gaegu',system-ui,'Malgun Gothic',sans-serif;
+  background:radial-gradient(1200px 600px at 50% -10%,#FFF7EA,var(--bg));
+  color:var(--ink); min-height:100vh; letter-spacing:.2px;
+}
+.wrap{max-width:920px;margin:0 auto;padding:16px 14px 40px}
+h1,h2,h3{margin:0}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{
+  background:var(--pink); color:#fff; border-radius:18px; padding:12px 22px;
+  font-size:18px; box-shadow:0 4px 0 rgba(0,0,0,.10); transition:transform .08s, filter .1s;
+}
+.btn:hover{filter:brightness(1.03)} .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.10)}
+.btn.mint{background:var(--mint);color:#2c6e6b} .btn.ghost{background:#fff;color:var(--ink-soft);box-shadow:inset 0 0 0 2px var(--line)}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.title{display:flex;align-items:center;gap:10px}
+.title .logo{font-size:30px}
+.title h1{font-size:26px}
+.title .sub{font-size:13px;color:var(--ink-soft)}
+.turnbox{background:var(--panel);border-radius:16px;padding:8px 16px;box-shadow:var(--shadow);text-align:center;min-width:96px}
+.turnbox b{font-size:24px;color:var(--pink)} .turnbox span{font-size:12px;color:var(--ink-soft)}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--panel);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat .lab{font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.stat .val{font-size:30px;line-height:1.1}
+.stat .goal{font-size:12px;color:var(--ink-soft)}
+.bar{height:10px;border-radius:8px;background:#f0e7d6;margin-top:8px;overflow:hidden;position:relative}
+.bar > i{display:block;height:100%;border-radius:8px;transition:width .5s ease}
+.bar .mark{position:absolute;top:-3px;width:3px;height:16px;background:var(--ink);opacity:.35;border-radius:2px}
+.stat.budget .val{color:#caa34a}.stat.budget i{background:var(--yellow)}
+.stat.pop .val{color:#7f9bd6}.stat.pop i{background:var(--peri)}
+.stat.sat .val{color:var(--good)}.stat.sat i{background:var(--green)}
+.delta{position:absolute;right:12px;top:10px;font-size:15px;opacity:0;transition:all .5s}
+.delta.show{opacity:1;transform:translateY(-6px)}
+.delta.up{color:var(--good)} .delta.down{color:var(--warn)}
+
+/* ---------- mascot ---------- */
+.mascot{display:flex;align-items:flex-start;gap:12px;background:var(--panel);border-radius:20px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.gull{font-size:40px;flex:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.bubble{background:#FFF6E9;border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:16px;position:relative;flex:1;box-shadow:inset 0 0 0 2px var(--line)}
+.bubble small{color:var(--ink-soft)}
+
+/* ---------- map ---------- */
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:760px){.map{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:1fr}}
+.zone{background:var(--panel);border-radius:18px;padding:10px 8px;box-shadow:var(--shadow);text-align:center;position:relative;border:3px solid transparent;transition:transform .1s,border-color .15s}
+.zone .zemoji{font-size:30px}
+.zone .zname{font-size:14px;margin-top:2px}
+.zone .ztag{font-size:11px;color:var(--good);height:14px}
+.slots{display:flex;gap:5px;justify-content:center;margin-top:8px;min-height:44px;align-items:center}
+.slot{width:40px;height:40px;border-radius:12px;background:#f4ecdd;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:inset 0 0 0 2px #ece0cc}
+.slot.filled{background:#fff;box-shadow:inset 0 0 0 2px var(--line);animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+.zone.selectable{cursor:pointer;border-color:var(--pink)}
+.zone.selectable:hover{transform:translateY(-4px)}
+.zone.full{opacity:.7}
+.citizens{min-height:26px;margin-top:6px;font-size:18px;line-height:1}
+.citizens span{display:inline-block;animation:walk 1.6s ease-in-out infinite}
+@keyframes walk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ---------- hand ---------- */
+.handwrap{background:var(--panel);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.handtitle{font-size:14px;color:var(--ink-soft);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:760px){.hand{grid-template-columns:repeat(2,1fr)}}
+.card{background:#fff;border-radius:16px;padding:10px 8px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.06);border:3px solid transparent;transition:transform .1s,border-color .12s;position:relative}
+.card:not(.dis){cursor:pointer}
+.card:not(.dis):hover{transform:translateY(-4px)}
+.card.sel{border-color:var(--pink);background:#fff2f5}
+.card.dis{opacity:.42;filter:grayscale(.3)}
+.card .cemoji{font-size:26px}
+.card .cname{font-size:14px;margin-top:2px}
+.card .ccost{font-size:13px;color:#caa34a}
+.card .ceff{font-size:11px;color:var(--ink-soft);min-height:26px;margin-top:2px}
+.card.custom{background:linear-gradient(180deg,#fff,#fff4fb);box-shadow:0 3px 0 rgba(220,150,200,.25)}
+.card.custom .cname{color:#c86fb0}
+.footbtns{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+
+/* ---------- log ---------- */
+.log{margin-top:12px;background:var(--panel);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);font-size:14px;max-height:120px;overflow:auto;color:var(--ink-soft)}
+.log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+.log div:last-child{border:none;color:var(--ink)}
+
+/* ---------- modal / overlays ---------- */
+.veil{position:fixed;inset:0;background:rgba(90,70,60,.35);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal{background:var(--panel);border-radius:26px;padding:26px;max-width:440px;width:100%;box-shadow:var(--shadow);text-align:center;animation:pop .3s ease}
+.modal .big{font-size:52px}
+.modal h2{font-size:24px;margin:6px 0}
+.modal p{font-size:16px;color:var(--ink-soft);line-height:1.5}
+.choices{display:grid;gap:10px;margin-top:16px}
+.choice{background:#fff;border-radius:16px;padding:12px 14px;text-align:left;box-shadow:inset 0 0 0 2px var(--line);font-size:15px;transition:transform .08s}
+.choice:hover{transform:translateY(-2px);background:#fff7ee}
+.choice b{color:var(--ink)} .choice small{color:var(--ink-soft);display:block;margin-top:2px}
+
+/* start / end screens */
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.hero{background:var(--panel);border-radius:30px;padding:34px 30px;max-width:560px;text-align:center;box-shadow:var(--shadow)}
+.hero .big{font-size:70px;animation:bob 2.4s ease-in-out infinite}
+.hero h1{font-size:34px;margin:6px 0}
+.hero .tag{color:var(--ink-soft);font-size:15px;margin-bottom:8px}
+.hero p{font-size:16px;color:var(--ink);line-height:1.6}
+.rules{text-align:left;background:#FFF6E9;border-radius:16px;padding:14px 18px;font-size:14px;color:var(--ink);margin:16px 0;line-height:1.7}
+.pill{display:inline-block;background:#fff;border-radius:10px;padding:1px 8px;box-shadow:inset 0 0 0 2px var(--line);font-size:13px}
+.endstats{display:flex;justify-content:center;gap:18px;margin:14px 0;flex-wrap:wrap}
+.endstats div{font-size:14px;color:var(--ink-soft)} .endstats b{display:block;font-size:26px;color:var(--ink)}
+svg .goalline{stroke:#d9c9a8;stroke-dasharray:4 4;stroke-width:1.5}
+.legend{font-size:13px;color:var(--ink-soft);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+
+/* confetti */
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-size:15px;opacity:0;transition:all .3s;z-index:70}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{ text-align:center;color:var(--ink-soft);font-size:12px;margin-top:18px;line-height:1.6}
+</style>
+
+<!-- ================= START SCREEN ================= -->
+<div id="start" class="center">
+  <div class="hero">
+    <div class="big">🐦</div>
+    <div class="tag">2040 AI전트 · 우리 마을 구출 프로젝트 · 예제 게임</div>
+    <h1>말랑시 구출 작전</h1>
+    <p>2040년, 파스텔 도시 <b>말랑시</b>의 인구가 줄고 활력이 사라지고 있어요.<br>
+    당신은 새로 부임한 <b>시장님</b>! 갈매기 비서 <b>꾸룩</b>과 함께<br><b>12턴</b> 안에 떠나는 시민들을 되돌려 주세요.</p>
+    <div class="rules">
+      🎯 <b>목표</b> — 12턴 안에 <span class="pill">인구 130</span> <span class="pill">만족도 70%</span> 달성!<br>
+      💰 시작 예산 100 · 매 턴 세수입이 조금씩 들어와요<br>
+      👥 인구 100 (80 미만이면 실패) · 😊 만족도 60% (매 턴 −2%씩 자연 감소!)<br>
+      🗺️ 매 턴 <b>건물 카드 1장</b>을 골라 <b>구역</b>에 지어요 (외곽은 20% 할인!)<br>
+      ⚡ 가끔 <b>돌발 이벤트</b>가 찾아와요 — 현명하게 선택하세요
+    </div>
+    <button class="btn" onclick="startGame()">시장이 되기 →</button>
+    <div class="foot">※ 모든 수치는 수업용 가정값입니다. 학생들이 데이터로 설계하면 이렇게 만들 수 있어요!</div>
+  </div>
+</div>
+
+<!-- ================= GAME SCREEN ================= -->
+<div id="game" class="wrap hidden">
+  <div class="top">
+    <div class="title"><span class="logo">🏙️</span>
+      <div><h1>말랑시 구출 작전</h1><div class="sub">시장님, 오늘도 화이팅!</div></div>
+    </div>
+    <div class="turnbox"><b id="turnNum">1</b><span> / 12 턴</span></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat budget">
+      <div class="lab">💰 예산</div><div class="val"><span id="vBudget">100</span></div>
+      <div class="goal">세수입으로 조금씩 충전돼요</div>
+      <div class="bar"><i id="bBudget" style="width:100%"></i></div>
+      <div class="delta" id="dBudget"></div>
+    </div>
+    <div class="stat pop">
+      <div class="lab">👥 인구</div><div class="val"><span id="vPop">100</span></div>
+      <div class="goal">목표 130 · 80 미만 실패</div>
+      <div class="bar"><i id="bPop" style="width:66%"></i><span class="mark" id="mPop"></span></div>
+      <div class="delta" id="dPop"></div>
+    </div>
+    <div class="stat sat">
+      <div class="lab">😊 만족도</div><div class="val"><span id="vSat">60</span>%</div>
+      <div class="goal">목표 70% · 매 턴 −2%</div>
+      <div class="bar"><i id="bSat" style="width:60%"></i><span class="mark" id="mSat"></span></div>
+      <div class="delta" id="dSat"></div>
+    </div>
+  </div>
+
+  <div class="mascot">
+    <div class="gull" id="gullFace">🐦</div>
+    <div class="bubble" id="gullText">시장님, 카드를 하나 골라 구역에 지어 볼까요? <small>(짓지 않고 넘겨도 괜찮아요)</small></div>
+  </div>
+
+  <div class="map" id="map"></div>
+
+  <div class="handwrap">
+    <div class="handtitle"><span>🃏 건물 카드 <span id="handHint">— 카드를 눌러 선택하세요</span></span>
+      <span id="citizenMood">시민 기분: 🙂</span></div>
+    <div class="hand" id="hand"></div>
+    <div class="footbtns">
+      <button class="btn ghost" id="passBtn" onclick="passTurn()">이번 턴 패스 ⏭</button>
+      <button class="btn mint hidden" id="endTurnBtn" onclick="endTurn()">턴 마치기 ▶</button>
+    </div>
+  </div>
+
+  <div class="log" id="log"></div>
+  <div class="foot">모든 수치는 <b>수업용 가정값</b> · 제한 → 선택 → 갈등 → 결과의 전략 시뮬레이션</div>
+</div>
+
+<div id="overlay"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   말랑시 구출 작전 — 예제 게임 로직
+   2040 AI전트 · 부산교대 디지털새싹 C형
+   규칙은 수업 PPT와 동일 (12턴/예산100/인구100·목표130/만족60·목표70·-2%)
+========================================================= */
+
+const ZONES = [
+  {id:'station', name:'역세권', emoji:'🚉'},
+  {id:'old',     name:'구도심', emoji:'🏚️'},
+  {id:'school',  name:'학교앞', emoji:'🏫'},
+  {id:'market',  name:'시장',   emoji:'🛒'},
+  {id:'outer',   name:'외곽',   emoji:'🌳', discount:0.2},
+];
+
+const CARDS = [
+  {id:'house',   name:'신규주택',      emoji:'🏠', cost:30, pop:15, sat:0,  eff:'인구 +15'},
+  {id:'startup', name:'청년창업',      emoji:'💼', cost:25, pop:5,  sat:10, eff:'인구 +5 · 만족 +10'},
+  {id:'welfare', name:'복지시설',      emoji:'🏥', cost:20, pop:0,  sat:15, eff:'만족 +15'},
+  {id:'culture', name:'문화센터',      emoji:'🎭', cost:35, pop:0,  sat:25, eff:'만족 +25'},
+  {id:'youth',   name:'조건부 청년주거', emoji:'✨', cost:25, pop:12, sat:5,  eff:'인구+12·만족+5 / 3턴 지속보너스', custom:true},
+];
+
+const EVENTS = [
+  {emoji:'🌸', title:'벚꽃 축제 시즌!', desc:'말랑시에 벚꽃이 활짝 폈어요. 축제를 열까요?',
+   choices:[{t:'크게 연다',s:'예산 −10 · 만족 +8',b:-10,sat:8},{t:'소박하게 연다',s:'만족 +3',sat:3}]},
+  {emoji:'🌧️', title:'긴 장마가 찾아왔어요', desc:'비가 계속 내려 도로가 잠길 위험이 있어요.',
+   choices:[{t:'방재 시설에 투자',s:'예산 −8 · 만족 +2',b:-8,sat:2},{t:'그냥 버틴다',s:'만족 −5',sat:-5}]},
+  {emoji:'📺', title:'우리 시장이 맛집으로 방영!', desc:'말랑시 전통시장이 방송을 탔어요. 관광객이 몰려와요.',
+   choices:[{t:'적극 홍보한다',s:'예산 −5 · 인구 +8',b:-5,pop:8},{t:'자연스럽게 즐긴다',s:'만족 +4',sat:4}]},
+  {emoji:'🚌', title:'버스 노선 신설 요청', desc:'외곽 주민들이 버스를 늘려달라고 해요.',
+   choices:[{t:'노선을 신설한다',s:'예산 −10 · 인구 +3 · 만족 +6',b:-10,pop:3,sat:6},{t:'다음에 검토',s:'만족 −3',sat:-3}]},
+  {emoji:'🤧', title:'독감이 유행하고 있어요', desc:'시민들이 아파요. 임시 진료소를 열까요?',
+   choices:[{t:'임시 진료소 개설',s:'예산 −8 · 만족 +5',b:-8,sat:5},{t:'지켜본다',s:'인구 −2 · 만족 −6',pop:-2,sat:-6}]},
+  {emoji:'💡', title:'청년 아이디어 공모전', desc:'청년들이 마을을 위한 아이디어를 제안했어요.',
+   choices:[{t:'예산을 지원한다',s:'예산 −6 · 인구 +2 · 만족 +4',b:-6,pop:2,sat:4},{t:'아쉽지만 반려',s:'만족 −2',sat:-2}]},
+];
+
+const CIT = ['🧒','🧑','👨‍👩‍👧','👵']; // 학령·청년·가족·고령
+
+let S; // state
+function newState(){
+  return {
+    turn:1, budget:100, pop:100, sat:60,
+    zones:ZONES.map(z=>({...z, builds:[]})),
+    bonuses:[],            // 조건부 청년주거 지속 보너스
+    selected:null, acted:false, eventPool:[...EVENTS.keys()],
+    history:[{turn:0,pop:100,sat:60,budget:100}], ended:false,
+  };
+}
+
+/* ---------- start / restart ---------- */
+function startGame(){
+  S = newState();
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  document.getElementById('overlay').innerHTML='';
+  gull("시장님, 카드를 하나 골라 구역에 지어 볼까요?","<small>(짓지 않고 넘겨도 괜찮아요)</small>",'🐦');
+  render();
+}
+
+/* ---------- rendering ---------- */
+function goalMark(el, ratio){ el.style.left = (ratio*100)+'%'; }
+
+function render(){
+  const g = id=>document.getElementById(id);
+  g('turnNum').textContent = S.turn;
+  g('vBudget').textContent = S.budget;
+  g('vPop').textContent = S.pop;
+  g('vSat').textContent = S.sat;
+  g('bBudget').style.width = Math.max(0,Math.min(100,S.budget)) + '%';
+  g('bPop').style.width = Math.max(0,Math.min(100,(S.pop/150)*100)) + '%';
+  g('bSat').style.width = Math.max(0,Math.min(100,S.sat)) + '%';
+  goalMark(g('mPop'), 130/150);   // 목표 인구선
+  goalMark(g('mSat'), 0.70);      // 목표 만족선
+
+  // mood
+  g('citizenMood').textContent = '시민 기분: ' + moodFace();
+  g('gullFace').textContent = S.sat>=70?'😄':S.sat>=50?'🐦':'😢';
+
+  // map
+  g('map').innerHTML = S.zones.map((z,i)=>{
+    const canPlace = S.selected && !S.acted && z.builds.length<2 && affordable(z);
+    const slots = [0,1].map(k=>{
+      const b=z.builds[k];
+      return `<div class="slot ${b?'filled':''}">${b?b.emoji:''}</div>`;
+    }).join('');
+    const cits = zoneCitizens(z);
+    const dis = z.discount?`<div class="ztag">-20% 할인</div>`:`<div class="ztag"></div>`;
+    return `<div class="zone ${canPlace?'selectable':''} ${z.builds.length>=2?'full':''}"
+                 onclick="clickZone(${i})">
+      <div class="zemoji">${z.emoji}</div><div class="zname">${z.name}</div>${dis}
+      <div class="slots">${slots}</div>
+      <div class="citizens">${cits}</div>
+    </div>`;
+  }).join('');
+
+  // hand
+  g('hand').innerHTML = CARDS.map(c=>{
+    const cost = c.cost; const dis = S.acted || cost>S.budget;
+    return `<div class="card ${c.custom?'custom':''} ${S.selected===c.id?'sel':''} ${dis?'dis':''}"
+                 onclick="${dis?'':`selectCard('${c.id}')`}">
+      <div class="cemoji">${c.emoji}</div>
+      <div class="cname">${c.name}</div>
+      <div class="ccost">💰 ${c.cost}</div>
+      <div class="ceff">${c.eff}</div>
+    </div>`;
+  }).join('');
+
+  g('passBtn').classList.toggle('hidden', S.acted);
+  g('endTurnBtn').classList.toggle('hidden', !S.acted);
+  g('handHint').textContent = S.acted ? '— 이번 턴 준비 완료!' : (S.selected? '— 지을 구역을 클릭하세요':'— 카드를 눌러 선택하세요');
+}
+
+function moodFace(){ return S.sat>=75?'😄':S.sat>=65?'🙂':S.sat>=55?'😐':S.sat>=45?'😟':'😭'; }
+function zoneCitizens(z){
+  // 건물 수 + 전체 인구에 따라 귀여운 시민 배치
+  let n = z.builds.length;
+  if(z.id==='school') n+=1;
+  let out=''; for(let k=0;k<n;k++){ out+=`<span style="animation-delay:${k*0.2}s">${CIT[(k+z.name.length)%4]}</span>`; }
+  return out;
+}
+function affordable(z){ if(!S.selected) return false; const c=CARDS.find(x=>x.id===S.selected); return cardCost(c,z)<=S.budget; }
+function cardCost(c,z){ return Math.round(c.cost*(z.discount?(1-z.discount):1)); }
+
+/* ---------- actions ---------- */
+function selectCard(id){
+  if(S.acted) return;
+  S.selected = (S.selected===id)?null:id;
+  const c=CARDS.find(x=>x.id===id);
+  if(S.selected) gull(`${c.emoji} <b>${c.name}</b>를 어느 구역에 지을까요?`, `<small>${c.eff}</small>`, '🐦');
+  render();
+}
+
+function clickZone(i){
+  if(!S.selected || S.acted) return;
+  const z=S.zones[i]; const c=CARDS.find(x=>x.id===S.selected);
+  if(z.builds.length>=2){ toast('이 구역은 이미 꽉 찼어요 (최대 2개)'); return; }
+  const cost=cardCost(c,z);
+  if(cost>S.budget){ toast('예산이 부족해요 💦'); return; }
+
+  // place
+  S.budget-=cost; z.builds.push({id:c.id,emoji:c.emoji});
+  applyStat('budget',-cost);
+  if(c.pop){ S.pop+=c.pop; applyStat('pop',c.pop); }
+  if(c.sat){ S.sat+=c.sat; applyStat('sat',c.sat); }
+  if(c.id==='youth') S.bonuses.push({left:3,sat:2}); // 3턴 지속 보너스
+
+  let msg=`${c.emoji} ${z.name}에 <b>${c.name}</b> 건설! `;
+  // 시너지: 같은 구역에 주택+창업
+  const ids=z.builds.map(b=>b.id);
+  if(ids.includes('house')&&ids.includes('startup')&&!z.synergy){
+    z.synergy=true; S.sat+=5; applyStat('sat',5);
+    msg+=`<b style="color:#c86fb0">✨ 시너지! 주택+창업 만족 +5</b>`;
+    confettiBurst(12);
+  }
+  log(msg);
+  gull("좋은 선택이에요! 이제 턴을 마쳐 볼까요?","<small>돌발 이벤트가 있을 수도 있어요.</small>",'😄');
+  S.selected=null; S.acted=true;
+  render();
+}
+
+function passTurn(){
+  S.acted=true; S.selected=null;
+  log('⏭ 이번 턴은 건설하지 않고 예산을 아꼈어요.');
+  gull("이번 턴은 쉬어가는군요. 예산을 아끼는 것도 전략이에요!","",'🐦');
+  render();
+}
+
+function endTurn(){
+  // 돌발 이벤트: 짝수 턴마다
+  if(S.turn%2===0 && S.eventPool.length){
+    runEvent();
+  } else {
+    settle();
+  }
+}
+
+/* ---------- event ---------- */
+function runEvent(){
+  const idx = S.eventPool.splice(Math.floor(pseudo()*S.eventPool.length),1)[0];
+  const ev = EVENTS[idx];
+  const ov=document.getElementById('overlay');
+  ov.innerHTML = `<div class="veil"><div class="modal">
+    <div class="big">${ev.emoji}</div><h2>${ev.title}</h2><p>${ev.desc}</p>
+    <div class="choices">${ev.choices.map((c,k)=>`
+      <div class="choice" onclick="chooseEvent(${idx},${k})"><b>${c.t}</b><small>${c.s}</small></div>`).join('')}
+    </div></div></div>`;
+}
+function chooseEvent(ei,ci){
+  const ch=EVENTS[ei].choices[ci];
+  document.getElementById('overlay').innerHTML='';
+  if(ch.b){ S.budget+=ch.b; applyStat('budget',ch.b); }
+  if(ch.pop){ S.pop+=ch.pop; applyStat('pop',ch.pop); }
+  if(ch.sat){ S.sat+=ch.sat; applyStat('sat',ch.sat); }
+  log(`${EVENTS[ei].emoji} ${EVENTS[ei].title} → <b>${ch.t}</b> (${ch.s})`);
+  settle();
+}
+
+/* ---------- settlement ---------- */
+function settle(){
+  // 1) 지속 보너스
+  let bonusSat=0;
+  S.bonuses.forEach(b=>{ if(b.left>0){ bonusSat+=b.sat; b.left--; } });
+  S.bonuses=S.bonuses.filter(b=>b.left>0);
+  if(bonusSat){ S.sat+=bonusSat; }
+  // 2) 세수입
+  const income=Math.floor(S.pop/10);
+  S.budget+=income;
+  // 3) 자연 감소
+  S.sat-=2;
+  // 4) 만족 낮으면 시민 이탈
+  let leave=0;
+  if(S.sat<50){ leave=3; S.pop-=leave; }
+  // clamp
+  S.sat=Math.max(0,Math.min(100,S.sat));
+  S.pop=Math.max(0,S.pop);
+
+  let m=`💰 세수입 +${income} · 😊 자연감소 −2`;
+  if(bonusSat) m+=` · ✨ 지속보너스 +${bonusSat}`;
+  if(leave) m+=` · 😢 시민 ${leave}명 이탈!`;
+  log('— '+S.turn+'턴 정산: '+m);
+  animateStats();
+
+  S.history.push({turn:S.turn,pop:S.pop,sat:S.sat,budget:S.budget});
+
+  // fail checks
+  if(S.pop<80){ return finish(false,'인구가 80명 아래로 떨어졌어요. 마을이 텅 비어가요...'); }
+  if(S.sat<=0){ return finish(false,'만족도가 바닥났어요. 시민들이 모두 떠나버렸어요...'); }
+
+  if(S.turn>=12){
+    const win = S.pop>=130 && S.sat>=70;
+    return finish(win, win
+      ? '인구 130명과 만족도 70%를 모두 달성했어요!'
+      : `12턴이 끝났어요. (인구 ${S.pop}/130 · 만족 ${S.sat}/70) 조금 아쉬워요.`);
+  }
+
+  // next turn
+  S.turn++; S.acted=false; S.selected=null;
+  if(S.sat<55) gull("만족도가 낮아지고 있어요! 복지·문화 카드를 고려해 보세요.","",'😢');
+  else gull("다음 턴이에요, 시장님. 어떤 카드를 지을까요?","",'🐦');
+  render();
+}
+
+/* ---------- finish ---------- */
+function finish(win,msg){
+  S.ended=true;
+  if(win) confettiBurst(80);
+  const ov=document.getElementById('overlay');
+  ov.innerHTML=`<div class="veil"><div class="modal">
+    <div class="big">${win?'🎉':'🥲'}</div>
+    <h2>${win?'말랑시를 구했어요!':'마을 구출 실패...'}</h2>
+    <p>${msg}</p>
+    <div class="endstats">
+      <div>최종 인구<b>${S.pop}</b></div>
+      <div>최종 만족도<b>${S.sat}%</b></div>
+      <div>남은 예산<b>${S.budget}</b></div>
+    </div>
+    ${chartSVG()}
+    <div class="legend"><i style="background:var(--peri)"></i>인구 <i style="background:var(--green)"></i>만족도 <span style="color:#d9c9a8">┄ 목표선</span></div>
+    <div class="footbtns" style="margin-top:18px">
+      <button class="btn" onclick="startGame()">다시 도전하기 🔄</button>
+    </div>
+    <div class="foot" style="margin-top:12px">${win
+      ?'데이터로 도시를 운영해 본 진짜 AI전트예요! 👏'
+      :'실패해도 괜찮아요 — 다시 실험할 수 있는 게 시뮬레이션의 힘이에요.'}</div>
+  </div></div>`;
+}
+
+/* 간단한 인구·만족도 라인 차트 (목표선 포함) */
+function chartSVG(){
+  const W=380,H=140,pad=24;
+  const h=S.history;
+  const n=h.length-1; if(n<1) return '';
+  const x=i=>pad+(i/(n))* (W-pad*2);
+  const yP=v=>H-pad-(Math.min(150,v)/150)*(H-pad*2);
+  const yS=v=>H-pad-(Math.min(100,v)/100)*(H-pad*2);
+  const line=(arr)=>arr.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${p.toFixed(1)}`).join(' ');
+  const pop=h.slice(1).map(d=>yP(d.pop));
+  const sat=h.slice(1).map(d=>yS(d.sat));
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:400px;margin-top:6px">
+    <line class="goalline" x1="${pad}" x2="${W-pad}" y1="${yP(130)}" y2="${yP(130)}"/>
+    <line class="goalline" x1="${pad}" x2="${W-pad}" y1="${yS(70)}" y2="${yS(70)}"/>
+    <path d="${line(pop)}" fill="none" stroke="#8ca6db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${line(sat)}" fill="none" stroke="#6fc7a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/* ---------- helpers: stat deltas, mascot, log, toast, confetti ---------- */
+let pending={budget:0,pop:0,sat:0};
+function applyStat(k,v){ pending[k]=(pending[k]||0)+v; }
+function animateStats(){
+  ['budget','pop','sat'].forEach(k=>{
+    const d=pending[k]||0; if(!d){return;}
+    const el=document.getElementById('d'+k[0].toUpperCase()+k.slice(1));
+    el.textContent=(d>0?'+':'')+d; el.className='delta show '+(d>0?'up':'down');
+    setTimeout(()=>el.className='delta',900);
+  });
+  pending={budget:0,pop:0,sat:0};
+  render();
+}
+function gull(t,sub,face){ document.getElementById('gullText').innerHTML=t+(sub||''); if(face)document.getElementById('gullFace').textContent=face; }
+function log(html){ const l=document.getElementById('log'); const d=document.createElement('div'); d.innerHTML=html; l.appendChild(d); l.scrollTop=l.scrollHeight; }
+let toastT;
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),1600); }
+function confettiBurst(n){
+  const cols=['#FFB3C1','#A0E7E5','#FBE3A1','#B5EAD7','#C7CEEA','#F6C6AE'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s';
+    c.style.animationDelay=(Math.random()*0.4)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3600);
+  }
+}
+// 결정적 유사난수 (턴 기반) — 매 실행 다른 이벤트 순서
+let seed=Date.now()%100000;
+function pseudo(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+</script>
